@@ -1,8 +1,0 @@
-{
-  "name": "eurobox-studio",
-  "version": "7.3.2",
-  "private": true,
-  "description": "Entwicklungswerkzeuge für Eurobox Studio. Für das Hosting nicht nötig.",
-  "scripts": { "build": "node build.mjs", "test": "python3 smoke_test.py" },
-  "devDependencies": { "three": "0.187.0", "esbuild": "0.28.2" }
-}
