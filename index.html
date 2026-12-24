@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eurobox Studio: Regale für Euroboxen planen</title>
+<meta name="description" content="Eurobox Studio plant Holzregale für Eurobehälter im Browser, mit 3D-Ansicht, Zuschnittliste und Materialkosten.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Eurobox Studio</a>
+    <nav aria-label="Hauptnavigation">
+      <a href="anleitung.html">Anleitung</a>
+      <a href="kontakt.html">Kontakt</a>
+      <a class="btn main small" href="studio/index.html">Studio öffnen</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inhalt">
+
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-text">
+      <h1>Plane das Regal um deine Euroboxen herum</h1>
+      <p class="lead">Du wählst die Behälter. Eurobox Studio berechnet dazu das Holzgestell, zeichnet es in 3D und stellt Zuschnitt, Bestellliste und Materialkosten zusammen.</p>
+      <div class="ctas"><a class="btn main" href="studio/index.html">Studio öffnen</a><a class="btn" href="anleitung.html">Anleitung lesen</a></div>
+      <p class="fine">Läuft direkt im Browser, ohne Konto und ohne Installation.</p>
+    </div>
+    <figure class="rack">
+      <div id="regal"><img src="assets/bilder/regal.webp" width="1200" height="1200" alt="Holzregal mit zwei Spalten und elf grauen Eurobehältern, 856 mm breit, 1299 mm hoch und 612 mm tief"></div>
+      <figcaption><span id="info">Klick zieht eine Box aus, Ziehen dreht das Regal.</span><button class="btn small" id="alle" type="button" hidden>Alle Boxen ausziehen</button></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="stock wrap" aria-labelledby="h-stock">
+  <div class="stock-text">
+    <h2 id="h-stock">Diese Behälter kennt das Studio</h2>
+    <p>Fünf Grundmasse, jede Höhe mit AUER-Artikelnummer und Einzelpreis. Hier stehen sie alle im gleichen Massstab, von der schmalen Seite gesehen.</p>
+    <p>Du kannst Behälter mit verschiedenen Höhen in einer Spalte mischen und sie längs oder quer einschieben.</p>
+  </div>
+  <div class="scroll" tabindex="0" role="group" aria-label="Alle Behälter im Vergleich">
+    <div class="towers" id="towers"><noscript>Die Übersicht braucht JavaScript. Im Studio findest du alle Behälter in der Auswahl.</noscript></div>
+    <div class="rail"></div>
+    <div class="sizes" id="sizes" aria-hidden="true"></div>
+  </div>
+  <p class="fine"><span id="anzahl">21</span> Artikel von AUER Packaging, Preisstand <span id="stand">18.12.2026</span>, netto in Euro, ohne Versand und Zoll. Grundmass in mm.</p>
+</section>
+
+<section class="groove" aria-labelledby="h-nut">
+  <div class="wrap">
+    <div class="groove-text">
+      <h2 id="h-nut">Jede Box läuft auf zwei Leisten</h2>
+      <p>Der Boden eines Eurobehälters ist rundum 15 mm eingerückt. In dieser Nut liegt die Box links und rechts auf, der Boden hängt frei dazwischen. So lässt sie sich herausziehen wie eine Schublade, ohne Beschläge. Das Studio prüft, ob die Leiste genug Auflage bietet und nicht am Boden anstösst.</p>
+    </div>
+    <svg class="full" viewBox="-44 -4 500 176" role="img" aria-label="Schnitt: Der Behälter liegt links und rechts mit der 15 mm breiten Nut auf den Leisten, der Boden hängt frei dazwischen."><rect x="-44" y="-14" width="44" height="210" fill="#d7ae74" stroke="#8a6a3a" stroke-width=".7"/><rect x="0" y="118" width="20" height="25" fill="#ecd3a6" stroke="#8a6a3a" stroke-width=".7"/><rect x="412" y="-14" width="44" height="210" fill="#d7ae74" stroke="#8a6a3a" stroke-width=".7"/><rect x="392" y="118" width="20" height="25" fill="#ecd3a6" stroke="#8a6a3a" stroke-width=".7"/><path d="M6 8V118H21V128H391V118H406V8H402V114H387V124H25V114H10V8Z" fill="#78848a" stroke="#1f272b" stroke-width=".7" stroke-linejoin="round"/><path stroke="#1f272b" stroke-width=".6" fill="none" d="M6 101v6M21 101v6M6 104H21"/><path stroke="#1f272b" stroke-width=".6" fill="none" d="M21 104h10"/><text x="34" y="107" text-anchor="start" font-size="9.5">Nut 15 breit</text><path stroke="#1f272b" stroke-width=".6" fill="none" d="M0 151v6M20 151v6M0 154H20"/><text x="24" y="157" text-anchor="start" font-size="9.5">Leiste 20 × 25</text><text x="-22" y="60" text-anchor="middle" font-size="9.5">Stütze</text><path stroke="#1f272b" stroke-width=".6" fill="none" d="M406 27v6M412 27v6M406 30H412"/><path stroke="#1f272b" stroke-width=".6" fill="none" d="M406 30h-10"/><text x="393" y="33.3" text-anchor="end" font-size="9.5">6 Spiel</text><path stroke="#1f272b" stroke-width=".6" fill="none" stroke-dasharray="2 2" d="M388 118H354"/><path stroke="#1f272b" stroke-width=".6" fill="none" d="M362 104V128M359 118h6"/><text x="362" y="100" text-anchor="middle" font-size="9.5">Nut 10 hoch</text><text x="206.0" y="60" text-anchor="middle" font-size="9.5">Eurobehälter, 400 mm breit</text><text x="206.0" y="140" text-anchor="middle" font-size="9.5">Der Boden hängt frei</text></svg>
+    <svg class="narrow" viewBox="-44 -4 178 176" role="img" aria-label="Schnitt: Der Behälter liegt links und rechts mit der 15 mm breiten Nut auf den Leisten, der Boden hängt frei dazwischen."><rect x="-44" y="-14" width="44" height="210" fill="#d7ae74" stroke="#8a6a3a" stroke-width=".7"/><rect x="0" y="118" width="20" height="25" fill="#ecd3a6" stroke="#8a6a3a" stroke-width=".7"/><path d="M6 8V118H21V128H391V118H406V8H402V114H387V124H25V114H10V8Z" fill="#78848a" stroke="#1f272b" stroke-width=".7" stroke-linejoin="round"/><path stroke="#1f272b" stroke-width=".6" fill="none" d="M6 101v6M21 101v6M6 104H21"/><path stroke="#1f272b" stroke-width=".6" fill="none" d="M21 104h10"/><text x="34" y="107" text-anchor="start" font-size="7.6">Nut 15 breit</text><path stroke="#1f272b" stroke-width=".6" fill="none" d="M0 151v6M20 151v6M0 154H20"/><text x="24" y="157" text-anchor="start" font-size="7.6">Leiste 20 × 25</text><text x="-22" y="60" text-anchor="middle" font-size="7.6">Stütze</text><text x="62" y="50" text-anchor="middle" font-size="7.6">Behälter</text><text x="60" y="140" text-anchor="start" font-size="7.6">Boden hängt frei</text></svg>
+  </div>
+</section>
+
+<section class="load" id="leiste" aria-labelledby="h-load">
+  <div class="wrap">
+    <div class="load-head">
+      <h2 id="h-load">Wie viel trägt eine Leiste?</h2>
+      <p>Änderst du im Studio das Boxgewicht oder die Leiste, rechnet es sofort neu. Die linke und die rechte Leiste übernehmen je die Hälfte der Box. Das Studio nimmt vorsichtig an, dass diese Hälfte genau in der Mitte drückt, also dort, wo sich eine Leiste am stärksten biegt.</p>
+    </div>
+    <div class="lab" hidden>
+      <div>
+        <figure>
+          <svg data-l="bild" viewBox="-60 -130 940 300" role="img" aria-label="Links die Seitenansicht einer Auflageleiste zwischen zwei Stützen, die halbe Boxlast biegt sie in der Mitte durch. Rechts die Ansicht von vorne: Die Box liegt auf zwei Leisten.">
+            <path fill="#d7ae74" stroke="#8a6a3a" stroke-width="1.5" d="M-22 -130H22V170H-22zM534 -130H578V170H534z"/>
+            <path class="beam" data-l="balken" d=""/>
+            <g data-l="last"><path data-l="gewicht" fill="#1f272b" d=""/><circle data-l="griff" r="9" fill="none" stroke="#1f272b" stroke-width="6"/><text data-l="lasttext"></text></g>
+            <path stroke="#1f272b" stroke-width="1.5" fill="none" d="M0 143v14M556 143v14M0 150H556"/>
+            <rect x="136" y="137" width="284" height="26" fill="#d5d9d5"/><text x="278" y="157" text-anchor="middle">556 mm Spannweite</text>
+            <g transform="translate(739 20)"><path fill="#d7ae74" stroke="#8a6a3a" stroke-width="1.5" d="M-117 -110H-101V95H-117zM101 -110H117V95H101z"/><rect class="beam" data-l="ql"/><rect class="beam" data-l="qr"/><path fill="#8c979b" stroke="#1f272b" stroke-width="1.5" d="M-89 -95V0H-59V20H59V0H89V-95z"/><text data-l="ganz" y="-38" text-anchor="middle"></text><text data-l="mass" y="58" text-anchor="middle"></text><text y="130" text-anchor="middle">Von vorne</text></g>
+          </svg>
+          <figcaption><span data-l="text">Verschiebe die Regler und beobachte, wie sich die Leiste verhält.</span><button class="btn small" type="button" data-l="abspielen">Ablauf abspielen</button></figcaption>
+        </figure>
+        <div class="sliders">
+          <label>Boxgewicht <output data-l="kg-wert"></output><input type="range" data-l="kg" min="1" max="15" step="1" value="15"></label>
+          <label>Leistenhöhe <output data-l="h-wert"></output><input type="range" data-l="h" min="15" max="40" step="1" value="25"></label>
+          <label>Leistenbreite <output data-l="b-wert"></output><input type="range" data-l="b" min="12" max="20" step="1" value="20"></label>
+        </div>
+      </div>
+      <div>
+        <ol class="calc">
+          <li><h3>Last</h3><div class="val" data-l="f1"></div><p>Zwei Leisten teilen sich die Box. Daraus wird die Kraft F auf eine Leiste.</p></li>
+          <li><h3>Biegespannung</h3><div class="val" data-l="f2"></div><div class="meter" data-l="m2"><i></i></div><p>F × Länge ÷ 4, geteilt durch Breite × Höhe² ÷ 6. Erlaubt sind 7.38 N/mm².</p></li>
+          <li><h3>Durchbiegung</h3><div class="val" data-l="f3"></div><div class="meter" data-l="m3"><i></i></div><p>F × Länge³, geteilt durch 48 × 8000 × Breite × Höhe³ ÷ 12. Erlaubt ist ein Dreihundertstel der Länge, hier 1.85 mm.</p></li>
+        </ol>
+        <p class="verdict" data-l="urteil"></p>
+        <p class="fine" data-l="streng"></p>
+      </div>
+    </div>
+    <noscript><p>Die Regler brauchen JavaScript. Zwei Leisten von 20 × 25 mm tragen im Beispielregal eine Box bis 21.9 kg.</p></noscript>
+    <div class="rules">
+      <div><h3>Doppeltes Gewicht</h3><p>verdoppelt Spannung und Durchbiegung.</p></div>
+      <div><h3>Doppelte Breite</h3><p>halbiert beides. Viel breiter als 20 mm geht aber nicht, sonst stösst die Leiste am Boxboden an.</p></div>
+      <div><h3>Doppelte Höhe</h3><p>senkt die Spannung auf einen Viertel und die Durchbiegung auf einen Achtel.</p></div>
+    </div>
+    <p class="fine">Gerechnet mit den Massen des Beispielregals und Holz der Klasse C16: 16 N/mm², mal 0.6 für dauernde Last, geteilt durch 1.3 als Sicherheit. Bei schief beladenen Boxen trägt eine Seite mehr als die Hälfte. Der schwarze Strich im Balken ist die Grenze. Die Durchbiegung ist im Bild stark überzeichnet. Das ist eine vereinfachte Teilprüfung, keine Statik des ganzen Regals.</p>
+  </div>
+</section>
+
+<section class="result" aria-labelledby="h-res">
+  <div class="wrap">
+    <div class="result-head">
+      <h2 id="h-res">Am Ende liegt alles für die Werkstatt bereit</h2>
+      <p>So sieht das Ergebnis für das Regal ganz oben aus: zwei Spalten, elf Behälter, 612 mm tief.</p>
+    </div>
+    <div class="result-grid">
+      <svg class="elev" viewBox="-130 -10 1000 1420" role="img" aria-label="Frontansicht des Beispielregals, 856 mm breit und 1299 mm hoch"><rect x="0" y="1255" width="44" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="0" y="0" width="44" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="456" y="1255" width="44" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="456" y="0" width="44" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="812" y="1255" width="44" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="812" y="0" width="44" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="65" y="404" width="370" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="65" y="669" width="370" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="65" y="884" width="370" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="65" y="1049" width="370" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="65" y="1214" width="370" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="521" y="284" width="270" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="521" y="549" width="270" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="521" y="764" width="270" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="521" y="929" width="270" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="521" y="1094" width="270" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="521" y="1214" width="270" height="10" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="0" y="0" width="44" height="1299" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="456" y="0" width="44" height="1299" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="812" y="0" width="44" height="1299" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="44" y="1255" width="412" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="44" y="0" width="412" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="44" y="404" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="436" y="404" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="50" y="94" width="400" height="310" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="44" y="669" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="436" y="669" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="50" y="459" width="400" height="210" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="44" y="884" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="436" y="884" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="50" y="724" width="400" height="160" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="44" y="1049" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="436" y="1049" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="50" y="939" width="400" height="110" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="44" y="1214" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="436" y="1214" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="50" y="1104" width="400" height="110" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="500" y="1255" width="312" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="500" y="0" width="312" height="44" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="500" y="284" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="792" y="284" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="506" y="74" width="300" height="210" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="500" y="549" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="792" y="549" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="506" y="339" width="300" height="210" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="500" y="764" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="792" y="764" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="506" y="604" width="300" height="160" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="500" y="929" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="792" y="929" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="506" y="819" width="300" height="110" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="500" y="1094" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="792" y="1094" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="506" y="984" width="300" height="110" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><rect x="500" y="1214" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="792" y="1214" width="20" height="25" fill="#d7ae74" stroke="#8a6a3a" stroke-width="2"/><rect x="506" y="1149" width="300" height="65" fill="#8c979b" stroke="#1f272b" stroke-width="2"/><path stroke="#1f272b" stroke-width="2.5" fill="none" d="M0 1317v40M856 1317v40M0 1337H856M-58 0h40M-58 1299h40M-38 0V1299"/><text x="428.0" y="1387" text-anchor="middle" font-size="44">856 mm</text><text transform="translate(-60 649.5) rotate(-90)" text-anchor="middle" font-size="44">1’299 mm</text></svg>
+      <div>
+        <div class="scroll"><table>
+          <caption>Zuschnitt</caption>
+          <thead><tr><th scope="col">Bauteil</th><th scope="col">Profil mm</th><th scope="col" class="r">Stück</th><th scope="col" class="r">Länge mm</th></tr></thead>
+          <tbody><tr><td>Stützen</td><td>44 × 44</td><td class="r">6</td><td class="r">1’299</td></tr><tr><td>Querbalken Spalte 1</td><td>44 × 44</td><td class="r">4</td><td class="r">412</td></tr><tr><td>Querbalken Spalte 2</td><td>44 × 44</td><td class="r">4</td><td class="r">312</td></tr><tr><td>Tiefenverbinder</td><td>44 × 44</td><td class="r">6</td><td class="r">512</td></tr><tr><td>Auflageleisten</td><td>20 × 25</td><td class="r">22</td><td class="r">600</td></tr><tr><td>Rückwand, 12 mm stark</td><td>Platte</td><td class="r">1</td><td class="r">856 × 1’299</td></tr></tbody>
+        </table></div>
+        <div class="sum" id="summe"><span>Materialkosten</span><span class="cur" role="group" aria-label="Währung" hidden><button type="button" data-cur="chf" aria-pressed="true">CHF</button><button type="button" data-cur="eur" aria-pressed="false">Euro</button></span><b aria-live="polite"><span data-chf="CHF 276.41" data-eur="€ 296.45">CHF 276.41</span></b></div>
+        <p class="fine">Behälter <span data-chf="102.69" data-eur="110.13">102.69</span>, Kantholz und Leisten <span data-chf="134.81" data-eur="144.58">134.81</span>, Platte <span data-chf="38.92" data-eur="41.74">38.92</span>. Gerechnet mit AUER-Preisen vom 18.12.2026, 1 EUR = 0.9324 CHF, Holz zu CHF 5 pro Meter und Platten zu CHF 35 pro m². Ohne MwSt., Versand, Zoll, Schrauben, Verschnitt und Anker. Die Leisten von 20 × 25 mm tragen in der Prüfung des Studios bis 21.9 kg pro Box.</p>
+      </div>
+    </div>
+    <dl class="files">
+      <div><dt>Fertigungsmappe als PDF</dt><dd>Ansichten, Einzelteile, Prüfprotokoll und Montageanleitung. Du wählst, was hineinkommt.</dd></div>
+      <div><dt>Listen als CSV</dt><dd>Bestellliste mit Artikelnummern und Zuschnittliste für die Säge.</dd></div>
+      <div><dt>Zeichnung und 3D-Modell</dt><dd>SVG für die Frontansicht, STL und GLB für andere 3D-Programme.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="before" aria-labelledby="h-vor">
+  <div class="wrap">
+    <div>
+      <h2 id="h-vor">Vor dem Bauen fachlich prüfen lassen</h2>
+      <p>Die Pläne sind Entwürfe. Die Statik ist eine vereinfachte Teilprüfung der Leisten, Bohrbilder und Wandanker sind offen. Kläre das mit einer Fachperson, bevor du baust oder das Regal belastest.</p>
+    </div>
+    <a class="btn main" href="studio/index.html">Studio öffnen</a>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Eurobox Studio liefert Planungsentwürfe ohne Fertigungsfreigabe. Preise ohne Gewähr.</p>
+    <nav aria-label="Fusszeile">
+      <a href="index.html">Startseite</a>
+      <a href="anleitung.html">Anleitung</a>
+      <a href="kontakt.html">Kontakt</a>
+      <a href="impressum.html">Impressum und Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+<script src="assets/regal.js"></script>
+<script src="studio/vendor/auer-preise.js"></script>
+<script src="studio/vendor/engine3d.js"></script>
+<script src="assets/waehrung.js"></script>
+<script src="assets/leiste.js"></script>
+<script src="assets/start.js"></script>
+</body>
+</html>
