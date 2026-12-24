@@ -1,4 +1,4 @@
-"""Eurobox Studio 7.3.2 – Chromium-Smoke-Test (Entwicklungswerkzeug, für das Hosting nicht nötig).
+"""Eurobox Studio 7.3.4 – Chromium-Smoke-Test (Entwicklungswerkzeug, für das Hosting nicht nötig).
 
 Voraussetzung: pip install playwright; Chrome oder Chromium installiert.
 Aufruf: python3 smoke_test.py [/pfad/zu/chrome] [desktop|mobil]
@@ -75,14 +75,19 @@ def run(page):
     assert bad == [], bad
     e = page.evaluate('engineering()')
     assert e['gap'] == 1 and e['bearing'] == 14 and e['bearingMin'] == 13, e
-    assert abs(e['stress'] - 15 * 9.81 * 556 / 4 / (20 * 25**2 / 6)) < 1e-9
-    assert 10.9 < e['maxLoad'] < 11 and 'bis 10.9 kg' in page.locator('#checks').inner_text(), e
+    assert abs(e['stress'] - 15 / 2 * 9.81 * 556 / 4 / (20 * 25**2 / 6)) < 1e-9
+    assert 21.9 < e['maxLoad'] < 22 and abs(e['maxLoadOne'] * 2 - e['maxLoad']) < 1e-9, e
+    assert 'bis 21.9 kg' in page.locator('#checks').inner_text() and 'bis 10.9 kg' in page.locator('#checks').inner_text()
+    assert page.locator('#checks .bad').count() == 0
+    page.locator('[data-key=rh]').fill('18'); page.locator('[data-key=rh]').press('Tab')
+    assert 'Tragfähigkeit nicht erfüllt' in page.locator('#checks .bad').inner_text()
     page.locator('[data-key=rw]').fill('22'); page.locator('[data-key=rw]').press('Tab')
     assert page.evaluate(clash) == 11 and 'stösst um 1 mm' in page.locator('#checks').inner_text()
     page.locator('#undo').click()
     page.locator('#suggest').click()
-    assert page.evaluate('[s.rw,s.rh]') == [20, 30] and page.locator('#checks .bad').count() == 0
-    page.locator('#undo').click()
+    assert page.evaluate('[s.rw,s.rh]') == [20, 24] and page.locator('#checks .bad').count() == 0
+    page.locator('#undo').click(); page.locator('#undo').click()
+    assert page.evaluate('[s.rw,s.rh]') == [20, 25]
 
     # AUER-Preise: Standardprojekt 110.13 EUR netto
     c = page.evaluate('costs()')
@@ -103,6 +108,22 @@ def run(page):
     assert abs(page.evaluate('costs().boxExtra') - page.evaluate('costs().boxNet') * 0.1) < 0.005
     page.locator('#undo').click(); page.locator('#undo').click(); page.locator('#undo').click()
     assert abs(page.evaluate('costs().boxNet') - 110.13 * 0.9324) < 0.005
+
+    # Umschalter CHF/Euro: Anzeige und Bericht wechseln, Projekt und Rückgängig-Liste bleiben
+    before = page.evaluate('JSON.stringify([s, undo.length])')
+    assert page.locator('#total').inner_text() == 'CHF 276.41'
+    page.locator('#ledger .orders summary').click()
+    page.locator('[data-currency=EUR]').click()
+    assert page.locator('#total').inner_text() == '€ 296.45'
+    assert page.locator('[data-currency=EUR]').get_attribute('aria-pressed') == 'true'
+    assert page.evaluate('document.querySelector("#ledger .orders").open && document.activeElement.dataset.currency === "EUR"')
+    assert 'CHF' not in page.locator('#ledger .sum').inner_text()
+    assert '€ 296.45' in page.locator('#report .page').nth(2).text_content()
+    assert 'Summe EUR' in page.locator('#report .page').nth(4).text_content()
+    assert page.evaluate('localStorage.getItem("eurobox7-waehrung")') == 'EUR'
+    page.locator('[data-currency=CHF]').click()
+    assert page.locator('#total').inner_text() == 'CHF 276.41'
+    assert page.evaluate('JSON.stringify([s, undo.length])') == before
 
     # Eigene Preisliste (Semikolon) laden und zurücksetzen
     own = 'artikelnummer;aussenlaenge_mm;aussenbreite_mm;aussenhoehe_mm;einzelpreis;waehrung;preisstand\nX 64/32;600;400;320;20,00;CHF;2027-01-05\n'
@@ -160,7 +181,7 @@ def run(page):
     for theme in ['dark', 'nordic', 'swiss']:
         page.locator('#theme').select_option(theme)
     page.emulate_media(media='print')
-    page.pdf(path=str(Path(tempfile.gettempdir()) / f'eurobox-7.3.2-test-{page.viewport_size["width"]}.pdf'))
+    page.pdf(path=str(Path(tempfile.gettempdir()) / f'eurobox-7.3.4-test-{page.viewport_size["width"]}.pdf'))
     assert not errors, errors
 
 
@@ -173,4 +194,4 @@ with sync_playwright() as p:
         page.close()
     b.close()
 print('PASS: Auflage in der Nut, Three.js-Engine (Ansichten, Ausziehen per Klick), AUER-Preise (Kurs, Zuschlag, eigene Liste), '
-      'altes Projekt, Reihenfolge, Orientierung, Undo/Redo, Berichte, sechs Downloads, Druck-PDF;', sys.argv[2] if len(sys.argv) > 2 else 'Desktop und Mobil')
+      'Umschalter CHF/Euro, altes Projekt, Reihenfolge, Orientierung, Undo/Redo, Berichte, sechs Downloads, Druck-PDF;', sys.argv[2] if len(sys.argv) > 2 else 'Desktop und Mobil')

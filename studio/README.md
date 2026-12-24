@@ -1,4 +1,4 @@
-# Eurobox Studio 7.3.2
+# Eurobox Studio 7.3.4
 
 index.html im Browser öffnen oder alle Dateien gemeinsam auf einen statischen Webserver laden. Kein Build-Schritt, keine Internetverbindung nötig: Three.js, Schrift und Preisliste liegen im Paket.
 
@@ -17,13 +17,15 @@ Ziehen dreht, Mausrad oder Zwei-Finger-Geste zoomt, rechte Maustaste verschiebt.
 ## Auflage in der Nut
 Die Boxen liegen mit der umlaufenden Nut am Boden (15 mm breit, 10 mm hoch) auf den Leisten P04, der Boden hängt dazwischen. Leistenbreite, Leistenhöhe und Seitenspiel sind frei einstellbar, Vorgabe 20 × 25 mm bei 6 mm Seitenspiel. Die Leiste darf höchstens Seitenspiel + 14 mm breit sein, damit 1 mm Luft zum Boden bleibt; die App meldet Kollisionen und zu schmale Auflage.
 
-Die Teilprüfung bewertet den Extremfall (ganze Boxlast mittig auf einer Leiste) und nennt den Regelfall (Last gleichmässig auf beiden Leisten) zum Vergleich. 20 × 25 mm erfüllt den Extremfall im Standardprojekt bis rund 10.9 kg je Box, nicht für 15 kg.
+Die Teilprüfung rechnet mit zwei Leisten, die je die halbe Boxlast in Feldmitte tragen. Zum Vergleich nennt sie den strengen Fall mit der ganzen Last auf einer Leiste. 20 × 25 mm trägt im Standardprojekt bis rund 21.9 kg je Box (streng 10.9 kg).
 
 ## Tiefe des Gestells
 Die tiefste Box lässt sich bündig bis an die Rückwand schieben: Die Tiefe des Gestells entspricht der Boxtiefe, dazu kommt die Rückwandstärke. Mit «Luft hinter Box» lässt sich Abstand zugeben. Ohne Rückwand fehlt der hintere Anschlag.
 
 ## Kosten
 Jede Box wird über ihre Aussenmasse (Länge × Breite × Höhe) dem AUER-Artikel zugeordnet und mit dessen Einzelpreis gerechnet (Preisstand 18.12.2026, EUR, exkl. MwSt., Einzelabnahme ab 1 Stück, zzgl. Versand, ohne Zoll). Umrechnung in CHF mit einstellbarem Kurs (Vorgabe 0.9324, EZB-Referenzkurs vom 10.12.2026) und optionalem Zuschlag für Versand und Zoll. Holz und Platten wie bisher nach Laufmeter und Fläche.
+
+Im Kostenfeld lässt sich die Anzeige zwischen CHF und Euro umschalten. Sie gilt für die Kostenspalte und die Fertigungsmappe. Holz- und Plattenpreise werden weiterhin in CHF eingegeben; die CSV-Bestellliste enthält wie bisher Listenpreise und CHF.
 
 Neue Preise: unter Kosten «Preisliste laden» eine CSV mit mindestens den Spalten `artikelnummer, aussenlaenge_mm, aussenbreite_mm, aussenhoehe_mm, einzelpreis, waehrung` wählen (Komma oder Semikolon, EUR oder CHF; `preisstand` optional). Die Liste bleibt im Browser gespeichert; «AUER-Standard» stellt die mitgelieferte Liste wieder her. Boxen ohne passenden Artikel werden markiert und fehlen im Total.
 

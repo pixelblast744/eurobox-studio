@@ -1,9 +1,9 @@
 "use strict";
-// Eurobox Studio 7.3.2
+// Eurobox Studio 7.3.4
 // Planung: app.js (Klassik-Skript). 3D: vendor/engine3d.js (Three.js, Quelle src/engine3d.js).
 // Preise: vendor/auer-preise.js (aus data/auer_eurobehaelter_einzelpreise_2026-12-18.csv).
 
-const VERSION = "7.3.2";
+const VERSION = "7.3.4";
 const $ = (id) => document.getElementById(id),
   catalog = [
     [200, 150, [120]],
@@ -151,8 +151,14 @@ function article(g, h) {
   return priceList.map.get(`${L}x${B}x${h}`) || null;
 }
 const fmt = (n, d = 2) => n.toLocaleString("de-CH", { minimumFractionDigits: d, maximumFractionDigits: d });
-const chf = (n) => "CHF " + fmt(n);
 const money = (n, cur) => (cur === "EUR" ? "€ " : "CHF ") + fmt(n);
+// Anzeigewährung der Kosten. Gerechnet wird immer in CHF, umgerechnet erst bei der Ausgabe.
+// Die Wahl gehört zur Ansicht, nicht zum Projekt: Sie steht weder im JSON noch in der Rückgängig-Liste.
+let currency = "CHF";
+try {
+  if (localStorage.getItem("eurobox7-waehrung") === "EUR") currency = "EUR";
+} catch (e) {}
+const cash = (n) => money(currency === "EUR" ? n / s.eurChf : n, currency);
 const toChf = (n, cur) => (cur === "CHF" ? n : n * s.eurChf);
 function fmtDate(iso) {
   const [y, mo, d] = String(iso).split("-");
@@ -275,7 +281,7 @@ function closedParts() {
 }
 function engineering(w = s.rw, h = s.rh) {
   let L = m.D - s.p,
-    F = s.load * 9.81,
+    F = (s.load * 9.81) / 2, // zwei Leisten tragen die Box, je halbe Last in Feldmitte
     I = (w * h ** 3) / 12,
     Z = (w * h * h) / 6,
     stress = (F * L) / 4 / Z,
@@ -294,10 +300,10 @@ function engineering(w = s.rw, h = s.rh) {
     bearing: Math.min(NUT.w, w - s.side),
     // Box ganz zur Gegenseite verschoben
     bearingMin: Math.min(NUT.w, w - s.side - play),
+    F,
     maxLoad: s.load * Math.min(allow / stress, limit / def),
-    // Regelfall zum Vergleich: halbe Last je Leiste, gleichmässig verteilt (FL/16 und 5FL³/768EI)
-    stressEven: stress / 4,
-    defEven: def * 0.3125,
+    // Strenger Vergleich: ganze Boxlast mittig auf einer einzigen Leiste
+    maxLoadOne: (s.load * Math.min(allow / stress, limit / def)) / 2,
   };
 }
 function railIssues(e) {
@@ -313,7 +319,7 @@ function railIssues(e) {
     );
   if (e.stress > e.allow || e.def > e.limit)
     out.push(
-      `Extremfall nicht erfüllt: ${s.rw} × ${s.rh} mm trägt so bis ${fmt(Math.floor(e.maxLoad * 10) / 10, 1)} kg je Box, eingestellt sind ${s.load} kg. Leiste höher wählen oder Boxgewicht senken.`,
+      `Tragfähigkeit nicht erfüllt: Zwei Leisten ${s.rw} × ${s.rh} mm tragen bis ${fmt(Math.floor(e.maxLoad * 10) / 10, 1)} kg je Box, eingestellt sind ${s.load} kg. Leiste höher wählen oder Boxgewicht senken.`,
     );
   if (s.rl - s.rw >= s.p) out.push(`Die Leistenschraube tritt aus der Stütze aus (${s.rl - s.rw} mm in ${s.p} mm Kantholz).`);
   else if (s.rl <= s.rw) out.push("Die Leistenschraube ist kürzer als die Leiste breit ist.");
@@ -476,7 +482,7 @@ function orderRows(c) {
     l.n,
     money(l.price, l.cur),
     money(l.sum, l.cur),
-    chf(l.chf),
+    cash(l.chf),
   ]);
 }
 function report() {
@@ -487,7 +493,7 @@ function report() {
   let sections = [
     [
       "Übersicht",
-      `<p>${esc(s.name)}: ${m.outer} × ${m.H} × ${m.T} mm, ${c.count} Boxen, Materialkosten ${chf(c.total)}</p>` +
+      `<p>${esc(s.name)}: ${m.outer} × ${m.H} × ${m.T} mm, ${c.count} Boxen, Materialkosten ${cash(c.total)}</p>` +
         ["front", "side", "top"]
           .map((v) => "<h3>" + { front: "Front", side: "Seite", top: "Oben" }[v] + "</h3>" + drawing(v))
           .join("") +
@@ -511,11 +517,11 @@ function report() {
         table(
           ["Kostenart", "Menge", "Betrag"],
           [
-            ["AUER Eurobehälter", c.count + " Stk.", chf(c.boxNet)],
-            ["Versand & Zoll Zuschlag", fmt(s.boxExtra, 1) + " %", chf(c.boxExtra)],
-            ["Kantholz & Leisten", fmt(c.metres) + " m", chf(c.wood)],
-            ["Platten", fmt(c.area) + " m²", chf(c.panel)],
-            ["Total", "", chf(c.total)],
+            ["AUER Eurobehälter", c.count + " Stk.", cash(c.boxNet)],
+            ["Versand & Zoll Zuschlag", fmt(s.boxExtra, 1) + " %", cash(c.boxExtra)],
+            ["Kantholz & Leisten", fmt(c.metres) + " m", cash(c.wood)],
+            ["Platten", fmt(c.area) + " m²", cash(c.panel)],
+            ["Total", "", cash(c.total)],
           ],
         ) +
         `<p>Ohne Schrauben, Verschnitt, Anker und MwSt. ${esc(priceNote())}</p>`,
@@ -524,8 +530,8 @@ function report() {
     [
       "Bestellliste",
       table(
-        ["Artikel", "Aussenmasse mm", "Stk.", "Einzelpreis", "Summe", "Summe CHF"],
-        [...orderRows(c), ["Total", "", c.count, "", c.eur ? money(c.eur, "EUR") : "", chf(c.boxNet)]],
+        ["Artikel", "Aussenmasse mm", "Stk.", "Einzelpreis", "Summe", "Summe " + currency],
+        [...orderRows(c), ["Total", "", c.count, "", c.eur ? money(c.eur, "EUR") : "", cash(c.boxNet)]],
       ) +
         (c.missing.length
           ? `<p class="warn">Kein Preis in der Liste für: ${esc(c.missing.join(", "))}. Diese Boxen fehlen im Total.</p>`
@@ -538,11 +544,11 @@ function report() {
     ],
     [
       "Prüfprotokoll",
-      `<p>Spannweite ${e.L} mm; Biegung ${e.stress.toFixed(2)} / ${e.allow.toFixed(2)} N/mm²; Durchbiegung ${e.def.toFixed(2)} / ${e.limit.toFixed(2)} mm. Zulässig im Extremfall: ${fmt(Math.floor(e.maxLoad * 10) / 10, 1)} kg je Box, eingestellt ${s.load} kg.</p>${railIssues(e)
+      `<p>Spannweite ${e.L} mm; Biegung ${e.stress.toFixed(2)} / ${e.allow.toFixed(2)} N/mm²; Durchbiegung ${e.def.toFixed(2)} / ${e.limit.toFixed(2)} mm. Zulässig: ${fmt(Math.floor(e.maxLoad * 10) / 10, 1)} kg je Box, eingestellt ${s.load} kg.</p>${railIssues(e)
         .map((x) => `<p class="warn">${x}</p>`)
         .join(
           "",
-        )}<p>Auflage in der Nut (${NUT.w} × ${NUT.h} mm): ${e.bearing} mm je Seite, im ungünstigsten Fall ${e.bearingMin} mm; Luft zum Boxboden ${e.gap} mm je Seite.</p><p>Modell Extremfall: gesamte Boxlast mittig auf einer frei gelagerten Leiste, E=8000 N/mm². Regelfall zum Vergleich (Last gleichmässig auf beiden Leisten): Biegung ${e.stressEven.toFixed(2)} N/mm², Durchbiegung ${e.defEven.toFixed(2)} mm. Keine normative Bemessung. Offene Nachweise: SPAX ETA, Bohrbilder, Rahmen, Rückwand, Betonanker, Kippsicherheit, Boxrand in der Nut und Normprüfung.</p><p>Montage: Zuschnitt ±1 mm; Leisten ab Unterkante markieren; Verbindungen und Aussteifung erst nach fachlicher Freigabe herstellen.</p>`,
+        )}<p>Auflage in der Nut (${NUT.w} × ${NUT.h} mm): ${e.bearing} mm je Seite, im ungünstigsten Fall ${e.bearingMin} mm; Luft zum Boxboden ${e.gap} mm je Seite.</p><p>Modell: Zwei frei gelagerte Leisten tragen je die halbe Boxlast in Feldmitte, E=8000 N/mm². Strenger Vergleich mit der ganzen Last auf einer Leiste: ${fmt(Math.floor(e.maxLoadOne * 10) / 10, 1)} kg je Box. Keine normative Bemessung. Offene Nachweise: SPAX ETA, Bohrbilder, Rahmen, Rückwand, Betonanker, Kippsicherheit, Boxrand in der Nut und Normprüfung.</p><p>Montage: Zuschnitt ±1 mm; Leisten ab Unterkante markieren; Verbindungen und Aussteifung erst nach fachlicher Freigabe herstellen.</p>`,
     ],
     ...extraPlans(),
   ];
@@ -559,7 +565,7 @@ function engineeringPanel(e) {
       ok = v <= max;
     return `<div class="meter-row"><span>${label}</span><strong>${v.toFixed(2)} <i>von ${max.toFixed(2)} ${unit}</i></strong></div><div class="meter ${ok ? "ok" : "over"}" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}"><i style="width:${pct}%"></i></div>`;
   };
-  return `<div class="engineering"><div class="eng-head"><span>Auflageleiste P04 aus C16</span><b>${s.rw} × ${s.rh} mm</b></div>${grooveSketch()}<p>Auflage in der Nut ${e.bearing} mm je Seite, Luft zum Boden ${e.gap} mm je Seite.</p><svg viewBox="0 0 300 150" aria-label="Balkenmodell der Auflageleiste"><rect x="20" y="52" width="22" height="70" class="sv-wood"/><rect x="258" y="52" width="22" height="70" class="sv-wood"/><rect x="20" y="70" width="260" height="${s.rh * 0.5}" class="sv-rail"/><path d="M31 70 Q150 ${70 + Math.min(40, e.def * 10)} 269 70" fill="none" class="sv-bend" stroke-dasharray="4 3"/><path d="M150 23V64m-5 -6 5 6 5 -6M31 132H269M31 128V136M269 128V136" stroke="currentColor" fill="none"/><g fill="currentColor" font-size="11" text-anchor="middle"><text x="150" y="16">${(s.load * 9.81).toFixed(1)} N</text><text x="150" y="148">${e.L} mm Spannweite</text></g></svg><p><b>Extremfall:</b> ganze Boxlast mittig auf einer Leiste</p>${meter("Biegespannung", e.stress, e.allow, "N/mm²")}${meter("Durchbiegung", e.def, e.limit, "mm")}<p><b>Regelfall:</b> Last gleichmässig auf beiden Leisten, ${e.stressEven.toFixed(2)} N/mm² und ${e.defEven.toFixed(2)} mm.</p><p>Gesamtlast ${m.N * s.load} kg, Leistenlänge ${m.D} mm. Schraubenüberstand Rahmen ${s.sl - s.p} mm, Leiste ${s.rl - s.rw} mm (nur Geometrie).</p><p class="fine">Massgebend ist der Extremfall, E = 8000 N/mm². Eigengewicht, Langzeitverformung und Verbindungsmittel sind nicht nachgewiesen.</p></div>`;
+  return `<div class="engineering"><div class="eng-head"><span>Auflageleiste P04 aus C16</span><b>${s.rw} × ${s.rh} mm</b></div>${grooveSketch()}<p>Auflage in der Nut ${e.bearing} mm je Seite, Luft zum Boden ${e.gap} mm je Seite.</p><svg viewBox="0 0 300 150" aria-label="Balkenmodell der Auflageleiste"><rect x="20" y="52" width="22" height="70" class="sv-wood"/><rect x="258" y="52" width="22" height="70" class="sv-wood"/><rect x="20" y="70" width="260" height="${s.rh * 0.5}" class="sv-rail"/><path d="M31 70 Q150 ${70 + Math.min(40, e.def * 10)} 269 70" fill="none" class="sv-bend" stroke-dasharray="4 3"/><path d="M150 23V64m-5 -6 5 6 5 -6M31 132H269M31 128V136M269 128V136" stroke="currentColor" fill="none"/><g fill="currentColor" font-size="11" text-anchor="middle"><text x="150" y="16">${e.F.toFixed(1)} N je Leiste</text><text x="150" y="148">${e.L} mm Spannweite</text></g></svg><p><b>Annahme:</b> Zwei Leisten tragen die Box, je halbe Last in der Mitte. Zulässig bis ${fmt(Math.floor(e.maxLoad * 10) / 10, 1)} kg je Box.</p>${meter("Biegespannung", e.stress, e.allow, "N/mm²")}${meter("Durchbiegung", e.def, e.limit, "mm")}<p><b>Strenger Vergleich:</b> Läge die ganze Last auf einer Leiste, wären es bis ${fmt(Math.floor(e.maxLoadOne * 10) / 10, 1)} kg.</p><p>Gesamtlast ${m.N * s.load} kg, Leistenlänge ${m.D} mm. Schraubenüberstand Rahmen ${s.sl - s.p} mm, Leiste ${s.rl - s.rw} mm (nur Geometrie).</p><p class="fine">C16, E = 8000 N/mm². Eigengewicht, Langzeitverformung und Verbindungsmittel sind nicht nachgewiesen.</p></div>`;
 }
 /* ---------- Oberfläche ---------- */
 
@@ -572,12 +578,24 @@ function ledger(c) {
   ];
   const share = (v) => (c.total ? (v / c.total) * 100 : 0);
   return `<div class="split" aria-hidden="true">${rows.map((r, i) => `<i class="s${i}" style="width:${share(r[2])}%"></i>`).join("")}</div>
-<table class="sum">${rows.map((r, i) => `<tr><th><span class="dot s${i}"></span>${r[0]}</th><td>${r[1]}</td><td>${chf(r[2])}</td></tr>`).join("")}</table>
-<div class="total"><span>Materialkosten</span><output id="total">${chf(c.total)}</output></div>
-<p class="fine">Netto, ohne MwSt., Schrauben, Verschnitt und Anker.${c.eur ? ` Boxen ${money(c.eur, "EUR")} zu ${fmt(s.eurChf, 4)}.` : ""}</p>
+<table class="sum">${rows.map((r, i) => `<tr><th><span class="dot s${i}"></span>${r[0]}</th><td>${r[1]}</td><td>${cash(r[2])}</td></tr>`).join("")}</table>
+<div class="total"><span>Materialkosten</span><div class="currency" role="group" aria-label="Währung">${[["CHF", "CHF"], ["EUR", "Euro"]].map(([k, l]) => `<button data-currency="${k}" aria-pressed="${k === currency}">${l}</button>`).join("")}</div><output id="total">${cash(c.total)}</output></div>
+<p class="fine">Netto, ohne MwSt., Schrauben, Verschnitt und Anker.${c.eur ? ` Boxen ${money(c.eur, "EUR")} zu ${fmt(s.eurChf, 4)}.` : currency === "EUR" ? ` Umgerechnet zu ${fmt(s.eurChf, 4)}.` : ""}</p>
 ${c.missing.length ? `<p class="warn">Kein Preis für ${esc(c.missing.join(", "))}. Diese Boxen fehlen im Total.</p>` : ""}
 <details class="orders"><summary>Bestellliste AUER, ${c.list.length} Artikel</summary>
-<table>${c.list.map((l) => `<tr><th>${esc(l.art)}</th><td>${l.n} ×</td><td>${money(l.price, l.cur)}</td><td>${chf(l.chf)}</td></tr>`).join("")}</table></details>`;
+<table>${c.list.map((l) => `<tr><th>${esc(l.art)}</th><td>${l.n} ×</td><td>${money(l.price, l.cur)}</td><td>${cash(l.chf)}</td></tr>`).join("")}</table></details>`;
+}
+function setCurrency(cur) {
+  currency = cur;
+  try {
+    localStorage.setItem("eurobox7-waehrung", cur);
+  } catch (e) {}
+  const open = document.querySelector("#ledger .orders")?.open;
+  $("ledger").innerHTML = ledger(costs());
+  document.querySelector("#ledger .orders").open = !!open;
+  document.querySelector(`[data-currency="${cur}"]`).focus();
+  $("report").innerHTML = report();
+  applyReportSelection();
 }
 function priceInfo() {
   return `<p>Preisstand <b>${fmtDate(priceList.stand)}</b>, ${priceList.map.size} Artikel${priceList.origin === "eigene" ? ", eigene Liste" : ", AUER Packaging"}.</p>`;
@@ -927,6 +945,7 @@ document.addEventListener("click", (e) => {
         n = j + k;
       if (n >= 0 && n < a.length) [a[j], a[n]] = [a[n], a[j]];
     });
+  if (d.currency) return setCurrency(d.currency);
   if (d.pull) return togglePull(d.pull.replace(",", ":"));
   switch (b.id) {
     case "add":

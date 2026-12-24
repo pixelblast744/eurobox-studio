@@ -37,3 +37,10 @@
 - «Reserve hinten» heisst neu «Luft hinter Box», Vorgabe 0 mm.
 - Kürzere Spannweite der Leisten: 20 × 25 mm trägt im Extremfall bis 10.9 statt 9.1 kg je Box.
 - Ältere Projekte werden beim Öffnen mit Hinweis übernommen; eine Reserve von 10 mm (alte Vorgabe) wird auf 0 gesetzt, andere Werte bleiben.
+
+## 7.3.3
+- Umschalter CHF/Euro im Kostenfeld. Kostenspalte und Fertigungsmappe zeigen die gewählte Währung, umgerechnet mit dem eingestellten Kurs. Die Wahl bleibt im Browser gespeichert und ändert das Projekt nicht.
+
+## 7.3.4
+- Tragfähigkeit der Auflageleisten: Massgebend sind neu zwei Leisten, die je die halbe Boxlast in Feldmitte tragen. Bisher lag die ganze Last rechnerisch auf einer Leiste. Dieser Fall bleibt als strenger Vergleich sichtbar.
+- 20 × 25 mm ist damit im Standardprojekt bis 21.9 kg je Box zulässig (streng 10.9 kg) und erfüllt die eingestellten 15 kg.

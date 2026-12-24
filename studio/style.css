@@ -258,6 +258,14 @@ body[data-theme="dark"] .tools button[aria-pressed="true"] { background: #1f272b
   color: var(--on-accent);
 }
 .total span { display: block; font-size: 13px; font-weight: 600; }
+.total { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; }
+.total output { grid-column: 1 / -1; }
+.currency { display: inline-flex; }
+.currency button { padding: 4px 10px; font-size: 13px; background: transparent; color: var(--on-accent); border-color: var(--on-accent); border-radius: 0; }
+.currency button:first-child { border-radius: var(--r-s) 0 0 var(--r-s); }
+.currency button + button { border-left: 0; border-radius: 0 var(--r-s) var(--r-s) 0; }
+.currency button[aria-pressed="true"] { background: var(--on-accent); color: var(--accent); }
+.currency button:focus-visible { position: relative; outline-color: var(--on-accent); box-shadow: 0 0 0 4px var(--accent), 0 0 0 6px var(--on-accent); }
 .total output { display: block; font-size: 34px; font-weight: 800; font-stretch: 125%; letter-spacing: -0.02em; line-height: 1.05; }
 .orders { padding: 10px 0; }
 .orders summary { font-size: 14px; font-stretch: 100%; }
