@@ -1,6 +1,6 @@
 "use strict";
 // Leistenbelastung: Zwei Leisten tragen die Box, je halbe Last in der Mitte. Dieselbe Rechnung wie engineering() in studio/app.js, mit Reglern und kurzem Ablauf.
-// Werte des Beispielregals: Kantholz 44 mm, Tiefe 600 mm, Seitenspiel 6 mm, Nut 15 mm, Holz C16.
+// Werte des Beispielregals: Kantholz 44 mm, Tiefe 600 mm, Nut 15 mm, Box 400 mm breit, Holz C16.
 (() => {
   const root = document.getElementById("leiste");
   if (!root) return;
@@ -42,9 +42,14 @@
     $("lasttext").setAttribute("x", f(g / 2 + 12));
     $("lasttext").setAttribute("y", f(-g / 2 + 8));
     // Ansicht von vorne: zwei Leisten, doppelt so gross wie in der Seitenansicht
-    for (const [n, x] of [["ql", -101], ["qr", 101 - v.b * 2]])
+    // Die Box liegt nur mit der Nut auf: Das Seitenspiel wächst mit der Leiste, das Gestell wird breiter.
+    const spiel = Math.max(2, v.b - 14), aussen = 89 + 2 * spiel;
+    $("stl").setAttribute("x", f(-aussen - 16));
+    $("str").setAttribute("x", f(aussen));
+    for (const [n, x] of [["ql", -aussen], ["qr", aussen - v.b * 2]])
       for (const [k, val] of [["x", x], ["y", 0], ["width", v.b * 2], ["height", v.h * 2]]) $(n).setAttribute(k, f(val));
     $("mass").textContent = `${Math.round(v.b)} × ${Math.round(v.h)}`;
+    $("licht").textContent = `Öffnung ${Math.round(400 + 2 * spiel)}\u00a0mm`;
     $("ganz").textContent = kilo(v.kg);
     for (const [k, el] of Object.entries(regler)) {
       el.value = v[k];
@@ -75,6 +80,8 @@
     [1800, { h: 25 }, "Zurück auf 25 mm Höhe."],
     [2600, { b: 14 }, "Nun wird sie dafür gut ein Viertel schmaler. Diesmal hält sie knapp."],
     [2200, null],
+    [2800, { b: 28 }, "Eine breitere Leiste trägt mehr, aber das Gestell wird breiter: Die Box liegt nur mit ihrer Nut auf."],
+    [2200, null],
     [2000, { b: 20 }, "Die Höhe zählt also mehr als die Breite. Probier es mit den Reglern aus."],
   ];
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -86,8 +93,11 @@
     if (msg) text.textContent = msg;
   }
   function spiele() {
+    // Ausgangslage sofort zeigen, damit Text und Zahlen von Anfang an zusammenpassen
+    Object.assign(v, film[0][1]);
+    zeichne();
     let i = 0, t0 = null, von = { ...v };
-    if (film[0][2]) text.textContent = film[0][2];
+    text.textContent = film[0][2];
     knopf.textContent = "Anhalten";
     const schritt = (t) => {
       t0 ??= t;

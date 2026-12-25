@@ -51,12 +51,25 @@
   const R = window.REGAL;
   if (!host || !R || !window.Engine3D) return;
 
-  // Ausserhalb des Sichtfelds ruht die Animation, das spart Akku.
+  // Ausserhalb des Sichtfelds ruht das 3D-Regal, das spart Akku. Angehalten wird nur, was die Engine
+  // selbst anfordert. Andere Animationen der Seite laufen weiter.
   const raf = window.requestAnimationFrame.bind(window);
-  let visible = true, waiting = [];
-  window.requestAnimationFrame = (cb) => (visible ? raf(cb) : (waiting.push(cb), 0));
-  new IntersectionObserver(([e]) => {
-    visible = e.isIntersecting;
+  let visible = true, inEngine = false, waiting = [];
+  const asEngine = (fn) => (...args) => {
+    inEngine = true;
+    try {
+      return fn(...args);
+    } finally {
+      inEngine = false;
+    }
+  };
+  window.requestAnimationFrame = (cb) => {
+    if (!inEngine) return raf(cb);
+    const run = asEngine(cb);
+    return visible ? raf(run) : (waiting.push(run), 0);
+  };
+  new IntersectionObserver((list) => {
+    visible = list.at(-1).isIntersecting;
     if (visible) waiting.splice(0).forEach((cb) => raf(cb));
   }).observe(host);
 
@@ -75,7 +88,7 @@
     all.textContent = pulled.size ? "Boxen einschieben" : "Alle Boxen ausziehen";
   };
   try {
-    engine = window.Engine3D.create(host, {
+    engine = asEngine(window.Engine3D.create)(host, {
       pulled: () => pulled,
       onPick(key) {
         pulled.has(key) ? pulled.delete(key) : pulled.add(key);
