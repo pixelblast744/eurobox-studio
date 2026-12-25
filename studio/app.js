@@ -1,9 +1,9 @@
 "use strict";
-// Eurobox Studio 7.3.4
+// Eurobox Studio 7.3.6
 // Planung: app.js (Klassik-Skript). 3D: vendor/engine3d.js (Three.js, Quelle src/engine3d.js).
 // Preise: vendor/auer-preise.js (aus data/auer_eurobehaelter_einzelpreise_2026-12-18.csv).
 
-const VERSION = "7.3.4";
+const VERSION = "7.3.6";
 const $ = (id) => document.getElementById(id),
   catalog = [
     [200, 150, [120]],
@@ -14,7 +14,8 @@ const $ = (id) => document.getElementById(id),
   ];
 
 // Neue Felder ab 7.3. Ältere Projekte erhalten diese Werte beim Öffnen.
-const DEFAULTS_73 = { eurChf: 0.9324, boxExtra: 0 };
+// woodCur und panelCur (ab 7.3.5): Währung, in der Holz- und Plattenpreis eingegeben wurden.
+const DEFAULTS_73 = { eurChf: 0.9324, boxExtra: 0, woodCur: "CHF", panelCur: "CHF" };
 
 // AUER-Eurobehälter: Der Boden ist umlaufend 15 mm eingerückt und steht 10 mm nach unten vor.
 // In dieser Nut liegt die Box auf den Leisten P04, der Boden hängt dazwischen.
@@ -187,8 +188,8 @@ function costs() {
   });
   const boxNet = list.reduce((n, l) => n + l.chf, 0),
     boxExtra = (boxNet * s.boxExtra) / 100,
-    wood = metres * s.woodPrice,
-    panel = area * s.panelPrice;
+    wood = metres * toChf(s.woodPrice, s.woodCur),
+    panel = area * toChf(s.panelPrice, s.panelCur);
   return {
     list,
     missing,
@@ -279,7 +280,17 @@ function build() {
 function closedParts() {
   return parts.slice();
 }
-function engineering(w = s.rw, h = s.rh) {
+// Die Box liegt nur mit der Nut auf. Eine breitere Leiste braucht deshalb mehr Seitenspiel, und das Gestell
+// wird breiter. War das Spiel knapp auf die Leiste abgestimmt, geht es bei schmaleren Leisten wieder zurück.
+// Ein bewusst grösser gewähltes Seitenspiel bleibt, solange die Leiste hineinpasst.
+const SIDE_MIN = 2;
+const tightSide = (w) => Math.max(SIDE_MIN, w - NUT.w + MIN_PLAY);
+const sideFor = (w) => (s.side <= tightSide(s.rw) ? tightSide(w) : Math.max(s.side, tightSide(w)));
+function setRailWidth(w) {
+  s.side = sideFor(w);
+  s.rw = w;
+}
+function engineering(w = s.rw, h = s.rh, side = s.side) {
   let L = m.D - s.p,
     F = (s.load * 9.81) / 2, // zwei Leisten tragen die Box, je halbe Last in Feldmitte
     I = (w * h ** 3) / 12,
@@ -288,8 +299,8 @@ function engineering(w = s.rw, h = s.rh) {
     def = (F * L ** 3) / (48 * 8000 * I),
     limit = L / 300,
     allow = (16 * 0.6) / 1.3,
-    gap = s.side + NUT.w - w, // Luft zwischen Boden und Leiste, negativ = Kollision
-    play = Math.max(0, Math.min(s.side, gap));
+    gap = side + NUT.w - w, // Luft zwischen Boden und Leiste, negativ = Kollision
+    play = Math.max(0, Math.min(side, gap));
   return {
     L,
     stress,
@@ -297,9 +308,9 @@ function engineering(w = s.rw, h = s.rh) {
     limit,
     allow,
     gap,
-    bearing: Math.min(NUT.w, w - s.side),
+    bearing: Math.min(NUT.w, w - side),
     // Box ganz zur Gegenseite verschoben
-    bearingMin: Math.min(NUT.w, w - s.side - play),
+    bearingMin: Math.min(NUT.w, w - side - play),
     F,
     maxLoad: s.load * Math.min(allow / stress, limit / def),
     // Strenger Vergleich: ganze Boxlast mittig auf einer einzigen Leiste
@@ -327,12 +338,12 @@ function railIssues(e) {
 }
 // Schnitt durch das linke Auflager, massstäblich
 function grooveSketch() {
-  const q = 3.2,
+  const end = Math.max(62, s.side + NUT.w + 26),
     post = 16,
+    q = (3.2 * 78) / (end + post),
     X = (v) => 62 + (v + post) * q,
     top = 74,
     Y = (v) => top - v * q,
-    end = 62,
     bh = Math.max(s.rh, NUT.h),
     H = Y(-bh) + 46,
     r = (x, y, w, h, c) =>
@@ -366,7 +377,7 @@ const fields = [
   ["rh", "Leistenhöhe", 10, 80, 1, "mm"],
   ["load", "Boxgewicht", 1, 15, 1, "kg"],
   ["gap", "Freiraum über Box", 10, 150, 1, "mm"],
-  ["side", "Seitenspiel", 2, 15, 1, "mm"],
+  ["side", "Seitenspiel", SIDE_MIN, 70, 1, "mm"],
   ["foot", "Bodenabstand", 0, 200, 1, "mm"],
   ["back", "Luft hinter Box", 0, 100, 1, "mm"],
   ["sl", "Rahmenschraube", 40, 200, 1, "mm"],
@@ -390,11 +401,20 @@ const panelFields = [
     ["kerf", "Sägeschnitt", 0, 10, 0.5, "mm"],
   ];
 const allFields = [...fields, ...panelFields, ...limitFields, ...costFields];
+// Holz- und Plattenpreis erscheinen in der Anzeigewährung. Gespeichert bleibt der eingegebene Betrag mit
+// seiner Währung, damit Umschalten nichts rundet und ein neuer Kurs eingegebene Europreise nicht verändert.
+const PRICE_CUR = { woodPrice: "woodCur", panelPrice: "panelCur" };
+function shownPrice(k) {
+  const from = s[PRICE_CUR[k]];
+  if (from === currency) return s[k];
+  return +(currency === "EUR" ? s[k] / s.eurChf : s[k] * s.eurChf).toFixed(2);
+}
 function inputs(a) {
   return a
+    .map(([k, l, min, max, step, unit]) => [k, l, min, max, step, PRICE_CUR[k] && currency === "EUR" ? unit.replace("CHF", "€") : unit, PRICE_CUR[k] ? shownPrice(k) : s[k]])
     .map(
-      ([k, l, min, max, step, unit]) =>
-        `<label class="field"><span>${l}</span><span class="num"><input type="number" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${s[k]}" inputmode="decimal"><i>${unit}</i></span></label>${["rw", "rh", "side", "load", "p", "back"].includes(k) ? `<input type="range" data-range="${k}" min="${min}" max="${max}" value="${s[k]}" aria-label="${l}">` : ""}`,
+      ([k, l, min, max, step, unit, value]) =>
+        `<label class="field"><span>${l}</span><span class="num"><input type="number" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${value}" inputmode="decimal"><i>${unit}</i></span></label>${["rw", "rh", "side", "load", "p", "back"].includes(k) ? `<input type="range" data-range="${k}" min="${min}" max="${max}" value="${s[k]}" aria-label="${l}">` : ""}`,
     )
     .join("");
 }
@@ -565,7 +585,7 @@ function engineeringPanel(e) {
       ok = v <= max;
     return `<div class="meter-row"><span>${label}</span><strong>${v.toFixed(2)} <i>von ${max.toFixed(2)} ${unit}</i></strong></div><div class="meter ${ok ? "ok" : "over"}" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct.toFixed(0)}"><i style="width:${pct}%"></i></div>`;
   };
-  return `<div class="engineering"><div class="eng-head"><span>Auflageleiste P04 aus C16</span><b>${s.rw} × ${s.rh} mm</b></div>${grooveSketch()}<p>Auflage in der Nut ${e.bearing} mm je Seite, Luft zum Boden ${e.gap} mm je Seite.</p><svg viewBox="0 0 300 150" aria-label="Balkenmodell der Auflageleiste"><rect x="20" y="52" width="22" height="70" class="sv-wood"/><rect x="258" y="52" width="22" height="70" class="sv-wood"/><rect x="20" y="70" width="260" height="${s.rh * 0.5}" class="sv-rail"/><path d="M31 70 Q150 ${70 + Math.min(40, e.def * 10)} 269 70" fill="none" class="sv-bend" stroke-dasharray="4 3"/><path d="M150 23V64m-5 -6 5 6 5 -6M31 132H269M31 128V136M269 128V136" stroke="currentColor" fill="none"/><g fill="currentColor" font-size="11" text-anchor="middle"><text x="150" y="16">${e.F.toFixed(1)} N je Leiste</text><text x="150" y="148">${e.L} mm Spannweite</text></g></svg><p><b>Annahme:</b> Zwei Leisten tragen die Box, je halbe Last in der Mitte. Zulässig bis ${fmt(Math.floor(e.maxLoad * 10) / 10, 1)} kg je Box.</p>${meter("Biegespannung", e.stress, e.allow, "N/mm²")}${meter("Durchbiegung", e.def, e.limit, "mm")}<p><b>Strenger Vergleich:</b> Läge die ganze Last auf einer Leiste, wären es bis ${fmt(Math.floor(e.maxLoadOne * 10) / 10, 1)} kg.</p><p>Gesamtlast ${m.N * s.load} kg, Leistenlänge ${m.D} mm. Schraubenüberstand Rahmen ${s.sl - s.p} mm, Leiste ${s.rl - s.rw} mm (nur Geometrie).</p><p class="fine">C16, E = 8000 N/mm². Eigengewicht, Langzeitverformung und Verbindungsmittel sind nicht nachgewiesen.</p></div>`;
+  return `<div class="engineering"><div class="eng-head"><span>Auflageleiste P04 aus C16</span><b>${s.rw} × ${s.rh} mm</b></div>${grooveSketch()}<p>Auflage in der Nut ${e.bearing} mm je Seite, Luft zum Boden ${e.gap} mm je Seite. Mit der Leistenbreite wächst das Seitenspiel und damit das Gestell, zurzeit ${fmt(m.outer, 0)} mm breit.</p><svg viewBox="0 0 300 150" aria-label="Balkenmodell der Auflageleiste"><rect x="20" y="52" width="22" height="70" class="sv-wood"/><rect x="258" y="52" width="22" height="70" class="sv-wood"/><rect x="20" y="70" width="260" height="${s.rh * 0.5}" class="sv-rail"/><path d="M31 70 Q150 ${70 + Math.min(40, e.def * 10)} 269 70" fill="none" class="sv-bend" stroke-dasharray="4 3"/><path d="M150 23V64m-5 -6 5 6 5 -6M31 132H269M31 128V136M269 128V136" stroke="currentColor" fill="none"/><g fill="currentColor" font-size="11" text-anchor="middle"><text x="150" y="16">${e.F.toFixed(1)} N je Leiste</text><text x="150" y="148">${e.L} mm Spannweite</text></g></svg><p><b>Annahme:</b> Zwei Leisten tragen die Box, je halbe Last in der Mitte. Zulässig bis ${fmt(Math.floor(e.maxLoad * 10) / 10, 1)} kg je Box.</p>${meter("Biegespannung", e.stress, e.allow, "N/mm²")}${meter("Durchbiegung", e.def, e.limit, "mm")}<p><b>Strenger Vergleich:</b> Läge die ganze Last auf einer Leiste, wären es bis ${fmt(Math.floor(e.maxLoadOne * 10) / 10, 1)} kg.</p><p>Gesamtlast ${m.N * s.load} kg, Leistenlänge ${m.D} mm. Schraubenüberstand Rahmen ${s.sl - s.p} mm, Leiste ${s.rl - s.rw} mm (nur Geometrie).</p><p class="fine">C16, E = 8000 N/mm². Eigengewicht, Langzeitverformung und Verbindungsmittel sind nicht nachgewiesen.</p></div>`;
 }
 /* ---------- Oberfläche ---------- */
 
@@ -593,6 +613,7 @@ function setCurrency(cur) {
   const open = document.querySelector("#ledger .orders")?.open;
   $("ledger").innerHTML = ledger(costs());
   document.querySelector("#ledger .orders").open = !!open;
+  $("costs").innerHTML = inputs(costFields);
   document.querySelector(`[data-currency="${cur}"]`).focus();
   $("report").innerHTML = report();
   applyReportSelection();
@@ -861,6 +882,7 @@ function valid(v) {
   if (
     typeof v.name !== "string" ||
     !["swiss", "dark", "nordic"].includes(v.theme) ||
+    !["woodCur", "panelCur"].every((k) => ["CHF", "EUR"].includes(v[k])) ||
     !["left", "right", "rear"].every((k) => typeof v[k] === "boolean") ||
     !v.bays.every((b) => typeof b.rot === "boolean")
   )
@@ -889,7 +911,11 @@ document.addEventListener("change", (e) => {
       e.target.type === "checkbox"
         ? e.target.checked
         : Math.max(+e.target.min, Math.min(+e.target.max, +e.target.value || 0));
-    change(() => (s[d.key] = v));
+    change(() => {
+      if (d.key === "rw") setRailWidth(v);
+      else s[d.key] = v;
+      if (PRICE_CUR[d.key]) s[PRICE_CUR[d.key]] = currency;
+    });
   }
   if (d.group !== undefined)
     change(() => {
@@ -915,7 +941,10 @@ document.addEventListener("input", (e) => {
     redo = [];
     sliding = true;
   }
-  s[k] = +e.target.value;
+  if (k === "rw") {
+    setRailWidth(+e.target.value);
+    document.querySelectorAll("[data-key=side], [data-range=side]").forEach((el) => (el.value = s.side));
+  } else s[k] = +e.target.value;
   document.querySelector(`[data-key=${k}]`).value = s[k];
   live();
 });
@@ -1099,14 +1128,16 @@ document.addEventListener("click", (e) => {
           .flatMap((w) => sizes.map((h) => [w, h]))
           .sort((a, b) => a[0] * a[1] - b[0] * b[1])
           .find(([w, h]) => {
-            let q = engineering(w, h);
+            let q = engineering(w, h, sideFor(w));
             return q.stress <= q.allow && q.def <= q.limit && q.gap >= MIN_PLAY && q.bearingMin >= MIN_BEARING;
           });
-      if (a) change(() => ([s.rw, s.rh] = a));
+      if (a)
+        change(() => {
+          setRailWidth(a[0]);
+          s.rh = a[1];
+        });
       else
-        notify(
-          `Keine passende Leiste gefunden. Bei ${s.side} mm Seitenspiel darf sie höchstens ${s.side + NUT.w - MIN_PLAY} mm breit sein.`,
-        );
+        notify("Keine passende Leiste gefunden. Boxgewicht senken oder Seitenspiel verkleinern.");
       break;
     }
   }

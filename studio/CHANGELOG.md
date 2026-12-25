@@ -44,3 +44,10 @@
 ## 7.3.4
 - Tragfähigkeit der Auflageleisten: Massgebend sind neu zwei Leisten, die je die halbe Boxlast in Feldmitte tragen. Bisher lag die ganze Last rechnerisch auf einer Leiste. Dieser Fall bleibt als strenger Vergleich sichtbar.
 - 20 × 25 mm ist damit im Standardprojekt bis 21.9 kg je Box zulässig (streng 10.9 kg) und erfüllt die eingestellten 15 kg.
+
+## 7.3.5
+- «Preise & Annahmen» folgt der gewählten Währung: Kantholz und Platten lassen sich in CHF oder Euro anzeigen und eingeben. Das Projekt speichert den Betrag in der Währung der Eingabe. Umschalten ändert keinen Preis, ein neuer Kurs lässt Europreise in Euro unverändert. Ältere Projekte gelten als CHF.
+
+## 7.3.6
+- Das Gestell wächst mit der Leistenbreite: Da die Box nur mit ihrer 15 mm breiten Nut aufliegt, passt die App das Seitenspiel automatisch an (Leistenbreite minus 14 mm, mindestens 2 mm). Bei schmaleren Leisten wird das Gestell wieder schmaler. Bewusst grösser gewähltes Seitenspiel bleibt erhalten.
+- Seitenspiel bis 70 mm einstellbar. Die automatische Leistenwahl berücksichtigt auch breitere Leisten.
